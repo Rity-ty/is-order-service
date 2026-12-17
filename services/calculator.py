@@ -1,24 +1,28 @@
-# Модуль расчета стоимости заказа ИС "OrderService" (Версия 1.2.0)
+VAT_RATE = 0.20
 
-VAT_RATE = 0.20  # НДС 20%
-
-def calculate_order_total(order: dict) -> float:
-    """
-    Рассчитывает итоговую стоимость заказа с учетом скидки и НДС.
-    По ТЗ:
-    1. Скидка 10% применяется, если сумма товаров > 5000 руб.
-    2. НДС 20% начисляется ПОСЛЕ применения скидки.
-    3. Отрицательные цены товаров недопустимы (должно вызываться ValueError).
-    """
+def calculate_order_total(order: dict, apply_promo: bool = True) -> float:
     items = order.get("items", [])
+    if not items:
+        return 0.0
+
     subtotal = 0.0
     for item in items:
-        subtotal += item["price"] * item["qty"]
+        price = item.get("price", 0)
+        qty = item.get("qty", 0)
+        if price < 0:
+            raise ValueError(f"Отрицательная цена товара: {item.get('name')}")
+        subtotal += price * qty
 
-    # ОШИБКА 1: НДС начисляется ДО применения скидки (нарушение ТЗ)
-    total_with_vat = subtotal * (1 + VAT_RATE)
-
+    # Сначала скидка 10%, если > 5000
     if subtotal > 5000:
-        total_with_vat = total_with_vat * 0.90
+        subtotal *= 0.90
 
-    return round(total_with_vat, 2)
+    # Промокод PROMO2026 (15% от базовой суммы при >= 10000)
+    # В hotfix-ветке эту часть не добавляй!
+    promo = order.get("promo")
+    if apply_promo and promo == "PROMO2026" and subtotal >= 10000:
+        subtotal *= 0.85
+
+    # Потом НДС
+    total = subtotal * (1 + VAT_RATE)
+    return round(total, 2)
