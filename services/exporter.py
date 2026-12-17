@@ -12,7 +12,6 @@ def generate_revenue_report(orders: list) -> dict:
             total_revenue += order_sum
             valid_orders_count += 1
         except ValueError:
-            # пропускаем заказы с отрицательной ценой
             continue
 
     if valid_orders_count == 0:
