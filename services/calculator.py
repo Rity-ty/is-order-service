@@ -18,7 +18,6 @@ def calculate_order_total(order: dict, apply_promo: bool = True) -> float:
         subtotal *= 0.90
 
     # Промокод PROMO2026 (15% от базовой суммы при >= 10000)
-    # В hotfix-ветке эту часть не добавляй!
     promo = order.get("promo")
     if apply_promo and promo == "PROMO2026" and subtotal >= 10000:
         subtotal *= 0.85
